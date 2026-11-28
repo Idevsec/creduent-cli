@@ -71,7 +71,7 @@ GitHub: https://github.com/idevsec/creduent-cli\x1b[0m
   \x1b[1m--help\x1b[0m                    \x1b[90mShow this help message\x1b[0m
 
 \x1b[1m\x1b[35mINIT OPTIONS:\x1b[0m
-  \x1b[1m--agent\x1b[0m \x1b[33m<uri>\x1b[0m             \x1b[90mCanonical agent URI (e.g. agent://myorg/mybot)\x1b[0m
+  \x1b[1m--agent\x1b[0m \x1b[33m<uri>\x1b[0m             \x1b[90mCanonical agent URI (e.g. creduent://myorg/mybot)\x1b[0m
   \x1b[1m--owner\x1b[0m \x1b[33m<owner>\x1b[0m           \x1b[90mOwner name/identifier\x1b[0m
   \x1b[1m--domain\x1b[0m \x1b[33m<domain>\x1b[0m         \x1b[90mAgent's DNS domain (e.g. myorg.com)\x1b[0m
   \x1b[1m--endpoint\x1b[0m \x1b[33m<url>\x1b[0m         \x1b[90mAgent's API endpoint (e.g. https://api.myorg.com/agent)\x1b[0m
@@ -80,7 +80,7 @@ GitHub: https://github.com/idevsec/creduent-cli\x1b[0m
   \x1b[1m-f, --force\x1b[0m               \x1b[90mOverwrite existing private_key.pem and agent.json files\x1b[0m
 
 \x1b[1m\x1b[35mREGISTER OPTIONS:\x1b[0m
-  \x1b[1m--agent\x1b[0m \x1b[33m<uri>\x1b[0m             \x1b[90mCanonical agent URI (e.g. agent://myorg/mybot)\x1b[0m
+  \x1b[1m--agent\x1b[0m \x1b[33m<uri>\x1b[0m             \x1b[90mCanonical agent URI (e.g. creduent://myorg/mybot)\x1b[0m
   \x1b[1m--domain\x1b[0m \x1b[33m<domain>\x1b[0m         \x1b[90mAgent's DNS domain (e.g. myorg.com)\x1b[0m
   \x1b[1m--json-url\x1b[0m \x1b[33m<url>\x1b[0m         \x1b[90mURL serving the agent.json metadata file\x1b[0m
   \x1b[1m--auto-dns\x1b[0m                 \x1b[90mAuto-provision DNS via Domain Connect before registering\x1b[0m
@@ -116,25 +116,25 @@ GitHub: https://github.com/idevsec/creduent-cli\x1b[0m
   $ \x1b[1mcreduent init\x1b[0m
 
   \x1b[90m# Initialize automatically with flags\x1b[0m
-  $ \x1b[1mcreduent init\x1b[0m --agent agent://myorg/mybot --domain myorg.com -y
+  $ \x1b[1mcreduent init\x1b[0m --agent creduent://myorg/mybot --domain myorg.com -y
 
   \x1b[90m# Resolve an agent's record\x1b[0m
-  $ \x1b[1mcreduent resolve\x1b[0m agent://idevsec/steward
+  $ \x1b[1mcreduent resolve\x1b[0m creduent://idevsec/steward
 
   \x1b[90m# Verify agent trust level\x1b[0m
-  $ \x1b[1mcreduent verify\x1b[0m agent://idevsec/steward
+  $ \x1b[1mcreduent verify\x1b[0m creduent://idevsec/steward
 
   \x1b[90m# Register an agent\x1b[0m
-  $ \x1b[1mcreduent register\x1b[0m --agent agent://myorg/mybot --domain myorg.com --json-url https://myorg.com/agent.json
+  $ \x1b[1mcreduent register\x1b[0m --agent creduent://myorg/mybot --domain myorg.com --json-url https://myorg.com/.well-known/creduent.json
 
   \x1b[90m# Renew agent attestation validity\x1b[0m
-  $ \x1b[1mcreduent renew\x1b[0m --agent agent://myorg/mybot --days 180
+  $ \x1b[1mcreduent renew\x1b[0m --agent creduent://myorg/mybot --days 180
 
   \x1b[90m# Register a webhook for agent events\x1b[0m
-  $ \x1b[1mcreduent webhook register\x1b[0m --agent agent://myorg/mybot --url https://example.com/hooks/attestation
+  $ \x1b[1mcreduent webhook register\x1b[0m --agent creduent://myorg/mybot --url https://example.com/hooks/attestation
 
   \x1b[90m# Discover capabilities of an agent\x1b[0m
-  $ \x1b[1mcreduent discover\x1b[0m agent://idevsec/steward
+  $ \x1b[1mcreduent discover\x1b[0m creduent://idevsec/steward
   \x1b[1m\x1b[35mREVOKE OPTIONS:\x1b[0m
   \x1b[1m--agent\x1b[0m \x1b[33m<uri>\x1b[0m             \x1b[90mAgent URI to permanently revoke\x1b[0m
   \x1b[1m--key\x1b[0m \x1b[33m<path>\x1b[0m              \x1b[90mPath to private key PEM (default: private_key.pem)\x1b[0m
@@ -263,13 +263,13 @@ async function main() {
             console.log("\x1b[1m\x1b[36m◆ Initializing Creduent Agent Identity\x1b[0m");
             console.log("\x1b[90mPlease answer the following prompts to construct your agent.json:\x1b[0m\n");
 
-            agent = await promptUser("Agent ID (URI)", agent || "agent://myorg/mybot");
+            agent = await promptUser("Agent ID (URI)", agent || "creduent://myorg/mybot");
             owner = await promptUser("Owner name", owner || "My Organization");
             domain = await promptUser("DNS domain", domain || "myorg.com");
             endpoint = await promptUser("Endpoint URL", endpoint || "https://api.myorg.com/agent");
             capabilitiesStr = await promptUser("Capabilities (comma-separated)", capabilitiesStr || "chat, search");
         } else {
-            agent = agent || "agent://myorg/mybot";
+            agent = agent || "creduent://myorg/mybot";
             owner = owner || `mailto:admin@${domain || "myorg.com"}`;
             domain = domain || "myorg.com";
             endpoint = endpoint || "https://api.myorg.com/agent";
@@ -317,7 +317,7 @@ async function main() {
             console.log(`\x1b[1m\x1b[32mSetup completed successfully!\x1b[0m`);
             console.log(`To publish and verify this identity:`);
             console.log(
-                `  1. Host \x1b[1magent.json\x1b[0m at: \x1b[4mhttps://${domain}/.well-known/agent.json\x1b[0m`
+                `  1. Host \x1b[1mcreduent.json\x1b[0m at: \x1b[4mhttps://${domain}/.well-known/creduent.json\x1b[0m`
             );
             console.log(
                 `  2. Bind Domain DNS (1-Click via Domain Connect):`
@@ -330,7 +330,7 @@ async function main() {
             );
             console.log(`  3. Register your agent:`);
             console.log(
-                `     \x1b[1mcreduent register --agent ${agent} --domain ${domain} --json-url https://${domain}/.well-known/agent.json --auto-dns\x1b[0m\n`
+                `     \x1b[1mcreduent register --agent ${agent} --domain ${domain} --json-url https://${domain}/.well-known/creduent.json --auto-dns\x1b[0m\n`
             );
 
             if (flags["auto-dns"] === "true") {
@@ -352,7 +352,7 @@ async function main() {
         const uri = args[1];
         if (!uri) {
             console.error(
-                "\x1b[1m\x1b[31mError: Please provide an agent URI.\x1b[0m\n\x1b[90m   Usage: creduent resolve agent://domain/name\x1b[0m"
+                "\x1b[1m\x1b[31mError: Please provide an agent URI.\x1b[0m\n\x1b[90m   Usage: creduent resolve creduent://domain/name\x1b[0m"
             );
             process.exit(1);
         }
@@ -377,7 +377,7 @@ async function main() {
         const uri = args[1];
         if (!uri) {
             console.error(
-                "\x1b[1m\x1b[31mError: Please provide an agent URI.\x1b[0m\n\x1b[90m   Usage: creduent verify agent://domain/name\x1b[0m"
+                "\x1b[1m\x1b[31mError: Please provide an agent URI.\x1b[0m\n\x1b[90m   Usage: creduent verify creduent://domain/name\x1b[0m"
             );
             process.exit(1);
         }
@@ -541,7 +541,7 @@ async function main() {
             if (dcResult.success) {
                 console.log(`\x1b[1m\x1b[32m✔ DNS record confirmed by ${dcResult.providerName || "Registrar"}!\x1b[0m`);
                 console.log(`\x1b[36mYou can now register your agent:\x1b[0m`);
-                console.log(`  \x1b[1mcreduent register --agent ${agent} --domain ${domain} --json-url https://${domain}/.well-known/agent.json\x1b[0m\n`);
+                console.log(`  \x1b[1mcreduent register --agent ${agent} --domain ${domain} --json-url https://${domain}/.well-known/creduent.json\x1b[0m\n`);
             } else {
                 console.error(`\x1b[1m\x1b[31mDomain Connect error: ${dcResult.error || "Failed"}\x1b[0m`);
                 process.exit(1);
