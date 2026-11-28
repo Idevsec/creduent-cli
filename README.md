@@ -49,7 +49,7 @@ creduent init
 
 # Non-interactive with flags
 creduent init \
-  --agent agent://myorg/mybot \
+  --agent creduent://myorg/mybot \
   --owner "mailto:admin@myorg.com" \
   --domain myorg.com \
   --endpoint https://api.myorg.com/agent \
@@ -70,9 +70,9 @@ YOUR PUBLIC KEY:
 
 Setup completed successfully!
 To publish and verify this identity:
-  1. Host agent.json at: https://myorg.com/.well-known/agent.json
+  1. Host agent.json at: https://myorg.com/.well-known/creduent.json
   2. Add a DNS TXT record for _creduent.myorg.com
-  3. Register your agent: creduent register --agent agent://myorg/mybot ...
+  3. Register your agent: creduent register --agent creduent://myorg/mybot ...
 ```
 
 ---
@@ -82,14 +82,14 @@ To publish and verify this identity:
 Downloads the agent identity document and validates the Ed25519 signature locally using the `@idevsec/creduent` SDK. No centralized trust, as verification is fully decentralized. Also checks and displays DNSSEC verification status.
 
 ```bash
-creduent verify agent://idevsec/steward
+creduent verify creduent://idevsec/steward
 ```
 
 **Example Output (verified):**
 
 ```text
 Cryptographically VERIFIED!
-Agent ID:     agent://idevsec/steward
+Agent ID:     creduent://idevsec/steward
 Owner:        mailto:contact@idevsec.com
 Capabilities: verify, resolve, attest
 DNSSEC:       PASSED (RRSIG Verified)
@@ -108,16 +108,16 @@ Verification failed: Signature verification failed
 Fetches and displays the complete cryptographic attestation record of a registered agent from the registry.
 
 ```bash
-creduent resolve agent://idevsec/steward
+creduent resolve creduent://idevsec/steward
 ```
 
 **Example Output:**
 
 ```text
-Resolving: agent://idevsec/steward
+Resolving: creduent://idevsec/steward
 
-  Agent ID   : agent://idevsec/steward
-  Issuer     : agent://creduent/registry
+  Agent ID   : creduent://idevsec/steward
+  Issuer     : creduent://creduent/registry
   Level      : trusted
   Domain     : creduent.idevsec.com
   Public Key : ed25519:V43yNaTrpqQj9YJnjYVL2HdOrqUDcnflhzNGuHTaFD8=
@@ -134,16 +134,16 @@ Registers a new AI agent identity with the Creduent registry by submitting its U
 ```bash
 # Standard registration with automated 1-click DNS provisioning
 creduent register \
-  --agent agent://myorg/mybot \
+  --agent creduent://myorg/mybot \
   --domain myorg.com \
-  --json-url https://myorg.com/.well-known/agent.json \
+  --json-url https://myorg.com/.well-known/creduent.json \
   --auto-dns
 
 # Programmatic registration via Cloudflare API token (Headless / CI/CD)
 creduent register \
-  --agent agent://myorg/mybot \
+  --agent creduent://myorg/mybot \
   --domain myorg.com \
-  --json-url https://myorg.com/.well-known/agent.json \
+  --json-url https://myorg.com/.well-known/creduent.json \
   --cloudflare-token $CLOUDFLARE_API_TOKEN
 ```
 
@@ -158,7 +158,7 @@ Automatically configures the `_creduent.<domain>` TXT record using the open Doma
 creduent dns
 
 # Or explicitly pass domain and agent URI
-creduent dns --domain myorg.com --agent agent://myorg/mybot
+creduent dns --domain myorg.com --agent creduent://myorg/mybot
 
 # Headless / CI/CD via Cloudflare API
 creduent dns --domain myorg.com --cloudflare-token $CLOUDFLARE_API_TOKEN
@@ -172,11 +172,11 @@ Extends your agent's attestation validity period. Requires the agent's private k
 
 ```bash
 # Renew for 30 days (default)
-creduent renew --agent agent://myorg/mybot
+creduent renew --agent creduent://myorg/mybot
 
 # Renew for a specific number of days (max 30 enforced by server)
 creduent renew \
-  --agent agent://myorg/mybot \
+  --agent creduent://myorg/mybot \
   --days 14 \
   --key ./private_key.pem
 ```
@@ -196,7 +196,7 @@ Resolves `did:creduent` or `did:web` identifiers into a standard W3C Decentraliz
 ```bash
 creduent did resolve did:creduent:idevsec:steward
 creduent did resolve did:web:myorg.com
-creduent did resolve agent://idevsec/steward
+creduent did resolve creduent://idevsec/steward
 ```
 
 
@@ -211,7 +211,7 @@ creduent did resolve agent://idevsec/steward
 **Example using a custom registry:**
 
 ```bash
-creduent verify agent://myorg/mybot --base-url http://localhost:8000
+creduent verify creduent://myorg/mybot --base-url http://localhost:8000
 ```
 
 ---
@@ -220,7 +220,7 @@ creduent verify agent://myorg/mybot --base-url http://localhost:8000
 
 Starting from Phase 3, `creduent verify` performs fully decentralized cryptographic verification:
 
-1. Resolves the `agent://` URI to the agent's published `agent.json` document.
+1. Resolves the `creduent://` URI to the agent's published `agent.json` document.
 2. Strips the `signature` field and applies RFC 8785 JCS canonicalization.
 3. Verifies the Ed25519 signature against the document's declared public key using `globalThis.crypto.subtle` (Web Crypto API).
 4. Returns the verified agent ID and capabilities on success.

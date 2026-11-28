@@ -4,11 +4,15 @@ import { normalizeAgentUri, CreduentError, AgentNotFoundError } from "../src/cli
 
 describe("Client Module Tests", () => {
     test("normalizeAgentUri normalizes standard and non-standard agent URIs", () => {
+        assert.strictEqual(normalizeAgentUri("creduent://myorg/mybot"), "creduent://myorg/mybot");
+        assert.strictEqual(normalizeAgentUri("creduent:/myorg/mybot"), "creduent://myorg/mybot");
+        assert.strictEqual(normalizeAgentUri("creduent:myorg/mybot"), "creduent://myorg/mybot");
+        assert.strictEqual(normalizeAgentUri("myorg/mybot"), "creduent://myorg/mybot");
+        assert.strictEqual(normalizeAgentUri("  creduent://myorg/mybot  "), "creduent://myorg/mybot");
+        // Legacy agent:// backward compatibility
         assert.strictEqual(normalizeAgentUri("agent://myorg/mybot"), "agent://myorg/mybot");
         assert.strictEqual(normalizeAgentUri("agent:/myorg/mybot"), "agent://myorg/mybot");
         assert.strictEqual(normalizeAgentUri("agent:myorg/mybot"), "agent://myorg/mybot");
-        assert.strictEqual(normalizeAgentUri("myorg/mybot"), "agent://myorg/mybot");
-        assert.strictEqual(normalizeAgentUri("  agent://myorg/mybot  "), "agent://myorg/mybot");
     });
 
     test("CreduentError is instantiated with correct properties", () => {
