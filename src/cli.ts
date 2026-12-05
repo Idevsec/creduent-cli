@@ -22,6 +22,7 @@ import { resolve, dirname } from "path";
 import { resolveAgent, verifyAgent, registerAgent, revokeAgent, CreduentError, AgentNotFoundError } from "./client.js";
 import { generateKeys, signDocument, signPayload } from "./crypto.js";
 import { runDomainConnectLoopback, provisionCloudflareDirect } from "./domainconnect.js";
+import { auditDomain } from "./audit.js";
 import { ClientOptions } from "./types.js";
 
 // Read version dynamically — works in both ESM and CJS builds
@@ -64,6 +65,7 @@ GitHub: https://github.com/idevsec/creduent-cli\x1b[0m
   \x1b[1mwebhook verify\x1b[0m \x1b[35m[opts]\x1b[0m       \x1b[90mVerify the HMAC-SHA256 signature of a received webhook payload\x1b[0m
   \x1b[1mdiscover\x1b[0m \x1b[33m<uri>\x1b[0m \x1b[35m[opts]\x1b[0m        \x1b[90mDiscover an agent's capabilities (supports authentication)\x1b[0m
   \x1b[1mdid resolve\x1b[0m \x1b[33m<agent-id|did>\x1b[0m   \x1b[90mResolve agent URI/DID to W3C DID Document & aliases\x1b[0m
+  \x1b[1maudit\x1b[0m \x1b[33m<domain|uri>\x1b[0m \x1b[35m[--json]\x1b[0m \x1b[90mRun end-to-end cryptographic and DNSSEC diagnostics\x1b[0m
   \x1b[1mrevoke\x1b[0m \x1b[35m[options]\x1b[0m            \x1b[90mPermanently revoke an agent's attestation (irreversible)\x1b[0m
 
 \x1b[1m\x1b[35mGLOBAL OPTIONS:\x1b[0m
@@ -820,6 +822,41 @@ async function main() {
                 process.exit(1);
             }
         }
+    } else if (command === "audit") {
+        const positionalTarget = args[1] && !args[1].startsWith("-") ? args[1] : undefined;
+        const target = positionalTarget || flags["domain"] || flags["target"];
+        if (!target) {
+            console.error("\x1b[1m\x1b[31mError:\x1b[0m Missing target domain or agent URI. Usage: creduent audit <domain|uri> [--json]");
+            process.exit(1);
+        }
+        const jsonOutput = "json" in flags;
+        const report = await auditDomain(target, clientOptions);
+
+        if (jsonOutput) {
+            console.log(JSON.stringify(report, null, 2));
+        } else {
+            const statusBadge = report.passed
+                ? "\x1b[1m\x1b[32mPASS\x1b[0m"
+                : "\x1b[1m\x1b[31mFAIL\x1b[0m";
+            console.log(`\n\x1b[1m\x1b[36mCreduent Audit\x1b[0m (${report.domain}) - ${statusBadge}`);
+            console.log(`  Agent ID   : ${report.summary.agentId ?? "unknown"}`);
+            console.log(`  Manifest   : ${report.summary.manifestSource} (v${report.summary.version ?? "?"})`);
+            console.log(`  Protocol   : ${report.summary.protocol ?? "unspecified"}`);
+            console.log(`  Attestation: ${report.summary.attestationLevel}`);
+            console.log("\nChecks:");
+            for (const c of report.checks) {
+                const icon =
+                    c.status === "pass"
+                        ? "\x1b[32m[PASS]\x1b[0m"
+                        : c.status === "warn"
+                        ? "\x1b[33m[WARN]\x1b[0m"
+                        : "\x1b[31m[FAIL]\x1b[0m";
+                const ms = c.latencyMs !== undefined ? ` (${c.latencyMs}ms)` : "";
+                console.log(`  ${icon} ${c.name}: ${c.detail}${ms}`);
+            }
+            console.log("");
+        }
+        process.exit(report.passed ? 0 : 1);
     } else if (command === "revoke") {
         // ── revoke ───────────────────────────────────────────────────────────────
         const agentUri = flags["agent"] || args[1];

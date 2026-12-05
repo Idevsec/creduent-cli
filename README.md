@@ -166,6 +166,20 @@ creduent dns --domain myorg.com --cloudflare-token $CLOUDFLARE_API_TOKEN
 
 ---
 
+### 6. End-to-End Domain Audit (`creduent audit`)
+
+Runs a full cryptographic and network diagnostic on a domain or `creduent://` URI, checking `/.well-known/creduent.json` (with `agent.json` fallback), Ed25519 + RFC 8785 JCS signature validity, optional `protocol` hint, DNSSEC `AD` + `_creduent.<domain>` TXT binding, endpoint latency, and registry attestation posture.
+
+```bash
+# Human-readable diagnostic output
+creduent audit idevsec.com
+
+# Machine-readable JSON output for CI/CD gates
+creduent audit idevsec.com --json
+```
+
+---
+
 ### 6. Renew Agent Attestation
 
 Extends your agent's attestation validity period. Requires the agent's private key to sign the renewal request. The registry enforces a 30-day maximum, and any request beyond 30 days from now is capped server-side.
