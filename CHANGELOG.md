@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
+## [Unreleased]
+
+### Added
+- **`creduent audit <domain|uri> [--json]` Command**: Added `src/audit.ts` and the `audit` CLI subcommand to run end-to-end diagnostics across `/.well-known/creduent.json` (with `agent.json` fallback), Ed25519 + RFC 8785 JCS signatures, optional `protocol` hints (`mcp`, `a2a`, `openapi`, `grpc`, `ws`), DNSSEC `AD` and `_creduent.<domain>` TXT key binding, endpoint reachability/latency, and registry attestation posture.
+- **Automated Unit Tests**: Added deterministic offline tests in `test/audit.test.ts` covering passing audits, `agent.json` fallback, invalid `protocol` rejection, and tampered signature failure.
+
 ## [2.4.0] - 2026-11-28
 
 ### Changed
